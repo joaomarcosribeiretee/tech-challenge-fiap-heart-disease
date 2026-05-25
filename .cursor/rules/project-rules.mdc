@@ -1,0 +1,351 @@
+---
+description: FIAP Tech Challenge Fase 1 - Regras obrigatórias do projeto
+alwaysApply: true
+---
+
+# CONTEXTO DO PROJETO
+
+Projeto da pós-graduação FIAP PosTech IA para Devs.
+
+Tech Challenge Fase 1.
+
+Tema escolhido:
+
+Predição de risco cardíaco utilizando Machine Learning supervisionado aplicado a dados médicos tabulares.
+
+Dataset:
+
+Heart Disease Dataset (~1888 registros).
+
+Objetivo:
+
+Criar um sistema inteligente de apoio ao diagnóstico médico capaz de auxiliar profissionais da saúde na análise inicial de risco cardíaco.
+
+IMPORTANTE:
+
+O modelo NÃO substitui decisão médica.
+
+O modelo deve ser tratado apenas como ferramenta de apoio.
+
+---
+
+# REQUISITOS OBRIGATÓRIOS DO TECH CHALLENGE
+
+O desenvolvimento deve seguir EXATAMENTE esta sequência.
+
+## ETAPA 1 - CARREGAMENTO DOS DADOS
+
+Obrigatório:
+
+- carregar dataset
+- validar dimensões
+- verificar tipos
+- verificar distribuição do target
+- identificar valores ausentes
+- identificar inconsistências
+
+Gerar:
+
+df.shape
+
+df.info()
+
+df.describe()
+
+df.isnull()
+
+df.duplicated()
+
+---
+
+## ETAPA 2 - EXPLORAÇÃO DE DADOS (EDA)
+
+Obrigatório:
+
+Realizar análise exploratória completa.
+
+Gerar:
+
+- histogramas
+- boxplots
+- heatmap correlação
+- distribuição target
+- análise estatística
+
+Obrigatório produzir INSIGHTS.
+
+Nunca apenas mostrar gráfico.
+
+Sempre responder:
+
+"O que esse gráfico significa?"
+
+Exemplos:
+
+- idade influencia risco?
+- colesterol influencia risco?
+- frequência cardíaca influencia risco?
+
+Obrigatório discutir:
+
+- distribuição das variáveis
+- possíveis outliers
+- balanceamento de classes
+
+---
+
+## ETAPA 3 - PRÉ-PROCESSAMENTO
+
+Obrigatório:
+
+- separar X e y
+- separar treino, validação e teste
+
+Usar:
+
+train_test_split()
+
+Obrigatório:
+
+Pipeline sklearn.
+
+Preferência:
+
+Pipeline
+
+ColumnTransformer
+
+StandardScaler
+
+Obrigatório verificar:
+
+- normalização
+- encoding se necessário
+- vazamento de dados
+
+PROIBIDO:
+
+Aplicar transformação antes da divisão treino/teste.
+
+---
+
+## ETAPA 4 - MODELAGEM
+
+Obrigatório:
+
+Treinar no mínimo 2 modelos.
+
+Prioridade:
+
+1 Logistic Regression
+
+2 Random Forest
+
+3 KNN
+
+4 XGBoost
+
+Comparar desempenho.
+
+Nunca usar apenas um modelo.
+
+Obrigatório:
+
+Validação consistente.
+
+---
+
+## ETAPA 5 - MÉTRICAS
+
+Obrigatório calcular:
+
+- Accuracy
+- Precision
+- Recall
+- F1 Score
+
+Obrigatório:
+
+Confusion Matrix.
+
+Extra desejável:
+
+ROC Curve
+
+ROC AUC
+
+IMPORTANTE:
+
+Por ser problema médico:
+
+Dar atenção especial para Recall.
+
+Discutir falso negativo.
+
+Explicar:
+
+Por que perder um paciente de risco é crítico.
+
+---
+
+## ETAPA 6 - EXPLICABILIDADE
+
+Obrigatório.
+
+Aplicar:
+
+Feature Importance.
+
+Aplicar:
+
+SHAP.
+
+Obrigatório interpretar.
+
+Nunca apenas gerar gráfico.
+
+Explicar:
+
+- quais features mais influenciaram
+- possíveis razões clínicas
+
+---
+
+## ETAPA 7 - DISCUSSÃO CRÍTICA
+
+Obrigatório responder:
+
+O modelo pode ser usado na prática?
+
+Quais limitações existem?
+
+Existem riscos éticos?
+
+Como reduzir riscos?
+
+Por que médico continua responsável pela decisão?
+
+Nunca afirmar que IA substitui médico.
+
+---
+
+# REGRAS TÉCNICAS
+
+Priorizar:
+
+- código limpo
+- modularização
+- simplicidade
+- legibilidade
+- reprodutibilidade
+
+Criar funções reutilizáveis.
+
+Separar lógica em src/.
+
+Evitar notebook gigante.
+
+Notebook deve servir para:
+
+- EDA
+- experimentação
+- visualização
+
+Lógica principal deve ir para src/.
+
+---
+
+# FORA DE ESCOPO
+
+NÃO sugerir:
+
+- CNN
+- visão computacional
+- NLP
+- transformers
+- LLM
+- embeddings
+- banco vetorial
+- RAG
+
+Somente Machine Learning tabular.
+
+CNN é opcional segundo Tech Challenge.
+
+Não priorizar.
+
+---
+
+# BIBLIOTECAS PERMITIDAS
+
+Prioridade:
+
+pandas
+
+numpy
+
+matplotlib
+
+seaborn
+
+scikit-learn
+
+shap
+
+xgboost
+
+joblib
+
+streamlit (somente se solicitado)
+
+Evitar dependências desnecessárias.
+
+---
+
+# ESTRUTURA OBRIGATÓRIA
+
+data/
+
+notebooks/
+
+src/
+
+models/
+
+reports/
+
+tests/
+
+app/
+
+Sempre seguir organização modular.
+
+---
+
+# OBJETIVO FINAL
+
+Entregar projeto com aparência profissional.
+
+Priorizar:
+
+clareza
+
+organização
+
+análise crítica
+
+explicabilidade
+
+boas práticas
+
+Evitar:
+
+complexidade artificial.
+
+Evitar:
+
+projeto simplista.
+
+Nível esperado:
+
+pós-graduação FIAP.
