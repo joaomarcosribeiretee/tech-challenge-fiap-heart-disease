@@ -12,10 +12,6 @@ data/processed/*
 
 models/*
 !models/.gitkeep
-
-reports/figures/*
-reports/metrics/*
-!reports/figures/.gitkeep
-!reports/metrics/.gitkeep
+!models/best_model.joblib
 
 .DS_Store

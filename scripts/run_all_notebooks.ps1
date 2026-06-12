@@ -1,14 +1,14 @@
-# Executa notebooks pelo terminal (sem depender do kernel do Cursor)
+# Executa todos os notebooks na ordem do pipeline (sem depender do kernel do IDE)
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent $PSScriptRoot
 $py = Join-Path $root ".venv\Scripts\python.exe"
 
 $notebooks = @(
-    "01_eda.ipynb",
-    "02_preprocessing.ipynb",
+    "01_data_exploration.ipynb",
+    "02_data_preprocessing.ipynb",
     "03_modeling.ipynb",
-    "04_rf_tuning.ipynb",
-    "05_evaluation_explainability.ipynb"
+    "04a_model_training_tuning.ipynb",
+    "04b_model_evaluation_explainability.ipynb"
 )
 
 foreach ($nb in $notebooks) {
@@ -16,8 +16,7 @@ foreach ($nb in $notebooks) {
     if (-not (Test-Path $path)) { Write-Warning "Pulando: $nb"; continue }
     Write-Host "`n=== Executando $nb (pode demorar) ===" -ForegroundColor Cyan
     & $py -m jupyter nbconvert --to notebook --execute $path `
-        --output-dir (Join-Path $root "notebooks") `
-        --output ($nb -replace '\.ipynb$', '_executed.ipynb') `
-        --ExecutePreprocessor.timeout=1200
+        --inplace `
+        --ExecutePreprocessor.timeout=1800
 }
 Write-Host "`nConcluido." -ForegroundColor Green

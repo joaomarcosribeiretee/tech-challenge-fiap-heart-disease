@@ -8,6 +8,19 @@
 
 ---
 
+## Links de entrega
+
+| Recurso | URL |
+|---------|-----|
+| **Repositório Git** | https://github.com/joaomarcosribeiretee/tech-challenge-fiap-heart-disease |
+| **Vídeo de apresentação** (YouTube — não listado) | https://www.youtube.com/watch?v=rHZVZQ1QG5Q |
+| **Dataset** (Kaggle) | https://www.kaggle.com/datasets/atousaomidvar/raw-merged-heart-dataset |
+| **Relatório técnico** | [`reports/technical_report.md`](reports/technical_report.md) |
+
+> O **PDF** da entrega FIAP é gerado a partir do relatório técnico + figuras em `reports/figures/` e enviado na plataforma da pós.
+
+---
+
 ## Sumário
 
 1. [Contexto e Problema de Negócio](#1-contexto-e-problema-de-negócio)
@@ -56,9 +69,15 @@ Desenvolver, treinar, avaliar e interpretar um pipeline completo de classificaç
 
 ### Fonte
 
-Dataset consolidado de doença cardíaca — derivado das bases públicas do **UCI Machine Learning Repository** (Cleveland, Hungarian, Switzerland, VA Long Beach), disponível no Kaggle como *Heart Disease Dataset (Comprehensive)*.
+Dataset **Raw Merged Heart Dataset** — merge das bases públicas do **UCI Machine Learning Repository** (Cleveland, Hungarian, Switzerland, VA Long Beach), publicado no Kaggle por [atousaomidvar](https://www.kaggle.com/datasets/atousaomidvar/raw-merged-heart-dataset).
 
-Arquivo: `data/raw/raw_merged_heart_dataset.csv`
+| Recurso | Link / caminho |
+|---------|----------------|
+| **Download (Kaggle)** | https://www.kaggle.com/datasets/atousaomidvar/raw-merged-heart-dataset |
+| UCI (fonte original) | https://archive.ics.uci.edu/ml/datasets/heart+disease |
+| Arquivo local esperado | `data/raw/raw_merged_heart_dataset.csv` |
+
+> O CSV **não é versionado no Git** (`.gitignore`). Após clonar o repositório, baixe o dataset no Kaggle e salve em `data/raw/raw_merged_heart_dataset.csv` (renomeie se o arquivo baixado tiver outro nome).
 
 ### Características
 
@@ -153,6 +172,8 @@ O **Random Forest** foi selecionado manualmente após análise das métricas na 
 }
 ```
 
+**Melhor combinação (CV recall = 0,7661):** `max_depth=15`, `min_samples_leaf=12`, `criterion=entropy`, `class_weight=balanced`, `n_estimators=100`, `max_features=sqrt`.
+
 ### 4.4 Ajuste de Threshold
 
 O threshold padrão (0.5) foi substituído por **0.35**, selecionado por análise da curva Precision-Recall e `threshold_sweep` na validação, priorizando Recall (redução de falsos negativos). Em triagem cardíaca, liberar um paciente com risco real (falso negativo) é mais grave do que encaminhar um paciente saudável para investigação adicional (falso positivo). A análise de custo paramétrica (C_FN=10×C_FP) confirma que thresholds entre 0.30–0.40 minimizam o custo esperado, com 0.35 como ponto ótimo observado.
@@ -164,15 +185,12 @@ O threshold padrão (0.5) foi substituído por **0.35**, selecionado por anális
 ```
 tech-challenge-fiap-heart-disease/
 │
-├── data/
-│   ├── raw/
-│   │   └── raw_merged_heart_dataset.csv       # Dataset bruto (2.181 linhas)
-│   └── processed/
-│       └── heart_cleaned.csv                  # Dataset limpo (894 linhas, sem escala/OHE)
+├── data/                                      # CSVs locais (não versionados — ver Kaggle)
+│   ├── raw/raw_merged_heart_dataset.csv
+│   └── processed/heart_cleaned.csv
 │
 ├── models/
-│   ├── best_model.joblib                      # Pipeline final (pré-proc + RF otimizado)
-│   └── random_forest_tuned.joblib             # RF tuned (backup)
+│   └── best_model.joblib                      # Pipeline final (versionado no Git)
 │
 ├── notebooks/
 │   ├── 01_data_exploration.ipynb              # EDA completa
@@ -182,27 +200,20 @@ tech-challenge-fiap-heart-disease/
 │   └── 04b_model_evaluation_explainability.ipynb  # Avaliação final + SHAP
 │
 ├── reports/
-│   ├── figures/                               # 19 visualizações geradas
-│   │   ├── final_shap_summary.png
-│   │   ├── final_shap_bar.png
-│   │   ├── final_feature_importance.png
-│   │   ├── final_test_confusion_roc.png
-│   │   ├── model_comparison_heatmap.png
-│   │   ├── rf_baseline_vs_optimized.png
-│   │   └── ...
-│   └── metrics/
-│       ├── model_comparison.csv               # Métricas dos 4 modelos na validação
-│       ├── rf_tuning_final.csv                # Baseline vs Otimizado (val + teste)
-│       └── final_test_metrics.csv             # Métricas finais no conjunto de teste
+│   ├── technical_report.md                    # Relatório técnico (base do PDF de entrega)
+│   ├── figures/                               # Gráficos (versionados — gerados pelos notebooks)
+│   └── metrics/                               # CSVs de métricas finais
+│
+├── app/
+│   └── streamlit_app.py                       # Demo interativa (apoio à triagem)
+│
+├── tests/
+│   └── test_preprocessing.py                  # Testes do pipeline de limpeza
 │
 ├── scripts/
-│   ├── build_eda_notebook.py                  # Gerador do notebook 01
-│   ├── build_preprocessing_notebook.py        # Gerador do notebook 02
-│   ├── build_modeling_notebook.py             # Gerador do notebook 03
-│   ├── build_rf_tuning_notebook.py            # Gerador do notebook 04a
-│   ├── build_evaluation_notebook.py           # Gerador do notebook 04b
-│   ├── run_all_notebooks.ps1                  # Execução sequencial (PowerShell)
-│   └── start_jupyter.ps1                      # Inicialização do Jupyter
+│   ├── run_all_notebooks.ps1                  # Executa todos os notebooks em sequência
+│   ├── start_jupyter.ps1                      # Inicializa o Jupyter Lab
+│   └── reset_jupyter.ps1                      # Reinicia o servidor Jupyter
 │
 ├── src/
 │   ├── __init__.py
@@ -214,7 +225,7 @@ tech-challenge-fiap-heart-disease/
 │   ├── explainability.py                      # Feature Importance e SHAP
 │   └── viz.py                                 # Visualizações comparativas
 │
-├── IADT - Fase 1 - Tech challenge B.pdf       # Enunciado oficial do Tech Challenge
+├── Dockerfile                                 # Container da demo Streamlit
 ├── requirements.txt                           # Dependências fixadas
 └── README.md                                  # Este arquivo
 ```
@@ -227,7 +238,7 @@ tech-challenge-fiap-heart-disease/
 
 | Modelo | Accuracy | Precision | Recall | F1 | ROC-AUC |
 |--------|----------|-----------|--------|-----|---------|
-| **Random Forest** | **0.8134** | **0.8036** | 0.7627 | **0.7826** | **0.8859** |
+| **Random Forest** | **0.8134** | **0.7931** | 0.7797 | **0.7863** | **0.8859** |
 | XGBoost | 0.8060 | 0.7895 | 0.7627 | 0.7759 | 0.8762 |
 | Logistic Regression | 0.7612 | 0.7213 | 0.7458 | 0.7333 | 0.8371 |
 | KNN | 0.7090 | 0.6786 | 0.6441 | 0.6609 | 0.8076 |
@@ -251,9 +262,11 @@ tech-challenge-fiap-heart-disease/
 | **F1-Score** | 0.7586 |
 | **ROC-AUC** | 0.8851 |
 
-> Fonte canônica: `reports/metrics/final_test_metrics.csv` — gerado pelo notebook `04b_model_evaluation_explainability.ipynb`.
+**Matriz de confusão (teste, thr=0.35):** TN=45 · FP=30 · FN=5 · TP=55
 
-> **Interpretação do Recall:** o modelo identificou **91,7%** dos pacientes com risco cardíaco real no conjunto de teste — apenas 5 falsos negativos em 60 casos de risco. Os ~8% restantes são pacientes que escapariam de uma triagem baseada neste modelo.
+> Fonte canônica: `reports/metrics/final_test_metrics.csv` (gerado pelo notebook `04b`) e `src/tuning.py` (`CHOSEN_THRESHOLD=0.35`, `random_state=42`).
+
+> **Interpretação do Recall:** o modelo identificou **91,7%** dos pacientes com risco cardíaco real no conjunto de teste — apenas **5 falsos negativos** em 60 casos de risco. IC 95% de Wilson: **[81,9%, 96,4%]**.
 
 ### 6.4 Justificativa do trade-off Precision × Recall
 
@@ -261,7 +274,7 @@ Com `scoring="recall"` na busca de hiperparâmetros e threshold = 0.35:
 
 - **Recall subiu:** de ~0.78 (baseline) para **0.92** no teste — menos pacientes de risco escapam da triagem
 - **Precision caiu:** de ~0.79 para **0.65** — mais exames de confirmação solicitados, clinicamente aceitável
-- A mudança de `scoring="f1"` para `scoring="recall"` e o threshold conservador (0.35) são as alavancas desta melhora
+- A busca com `scoring="recall"` e o threshold conservador (0.35) são as alavancas desta melhora
 
 Em triagem cardíaca, este trade-off é clinicamente justificável: o custo de um falso negativo (evento cardíaco não tratado) supera largamente o custo de um falso positivo (exame adicional).
 
@@ -271,14 +284,19 @@ Em triagem cardíaca, este trade-off é clinicamente justificável: o custo de u
 
 ### 7.1 Feature Importance (Random Forest)
 
-As variáveis com maior poder preditivo identificadas pelo modelo (importância Gini, após OneHot Encoding):
+Importâncias agregadas por variável clínica (soma das colunas OHE, modelo final):
 
-- **`cp` (tipo de dor torácica)** — consistentemente a feature mais influente; clinicamente compatível com a literatura, onde o padrão de dor torácica é o principal indicador de investigação isquêmica
-- **`thalach` (frequência cardíaca máxima)** — resposta ao esforço é marcador de reserva cardíaca
-- **`oldpeak` (depressão ST)** — indicador direto de isquemia durante teste de esforço
-- **`slope` (inclinação ST)** — padrão do traçado eletrocardiográfico durante esforço
-- **`ca` (número de vasos)** — vasos comprometidos por fluoroscopia
-- **`age`** — fator de risco cardiovascular progressivo
+| Feature | Importância |
+|---------|------------:|
+| `cp` | 27,5% |
+| `thal` | 18,0% |
+| `slope` | 10,4% |
+| `oldpeak` | 9,2% |
+| `exang` | 7,1% |
+
+- **`cp` (tipo de dor torácica)** — principal indicador; coerente com a EDA e a literatura
+- **`thal` e `slope`** — forte associação com o target na exploração (Cramér's V)
+- **`oldpeak` e `exang`** — marcadores de isquemia e resposta ao esforço
 
 > Importância alta indica associação estatística na base estudada — não implica causalidade clínica.
 
@@ -320,6 +338,10 @@ source .venv/bin/activate
 
 # 3. Instale as dependências
 pip install -r requirements.txt
+
+# 4. Baixe o dataset no Kaggle e coloque em:
+#    data/raw/raw_merged_heart_dataset.csv
+#    https://www.kaggle.com/datasets/atousaomidvar/raw-merged-heart-dataset
 ```
 
 ### Executar os notebooks
@@ -375,6 +397,28 @@ print(f"Probabilidade de risco: {probabilidade[0]:.1%}")
 print(f"Classificação (thr={threshold}): {'COM RISCO (1)' if predicao else 'SEM RISCO (0)'}")
 ```
 
+### Demo Streamlit
+
+```bash
+streamlit run app/streamlit_app.py
+```
+
+Interface com formulário clínico, probabilidade de risco e threshold **0.35**. Inclui avisos de que o sistema é **ferramenta de apoio** — não substitui o médico.
+
+### Docker (Streamlit)
+
+```bash
+# Na raiz do projeto (requer models/best_model.joblib e data/processed/)
+docker build -t heart-disease-app .
+docker run -p 8501:8501 heart-disease-app
+```
+
+Acesse: http://localhost:8501
+
+### Relatório técnico
+
+Documento completo para entrega em PDF: `reports/technical_report.md` (pré-processamento, modelos, resultados, explicabilidade, ética).
+
 ---
 
 ## 9. Dependências
@@ -404,7 +448,7 @@ Principais bibliotecas utilizadas (versões fixadas em `requirements.txt`):
 |-----------|-----------|
 | **Tamanho da amostra** | 894 registros únicos após limpeza — pequeno para generalização robusta |
 | **Origem dos dados** | Dataset de pesquisa retrospectivo (UCI), não coletado em fluxo clínico real |
-| **Intervalo de confiança** | Com 135 amostras no teste, o Recall de 82% tem margem de erro de ±7pp (IC 95%) |
+| **Intervalo de confiança** | Recall 91,7% no teste com IC 95% (Wilson): [81,9%, 96,4%] — amostra pequena (n=60 positivos) |
 | **Representatividade** | Predominância masculina (~69%) — desempenho pode variar em populações diferentes |
 | **Calibração** | As probabilidades do Random Forest não são perfeitamente calibradas |
 | **Dados retrospectivos** | Performance em produção real pode ser menor que nos dados históricos |

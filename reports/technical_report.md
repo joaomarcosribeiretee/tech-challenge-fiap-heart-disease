@@ -4,6 +4,17 @@
 **Aluno:** João Marcos Ribeirete Garbelini
 **Data:** Junho de 2026
 
+### Links de entrega
+
+| Recurso | URL |
+|---------|-----|
+| Repositório Git | https://github.com/joaomarcosribeiretee/tech-challenge-fiap-heart-disease |
+| Vídeo de apresentação (YouTube — não listado) | https://www.youtube.com/watch?v=rHZVZQ1QG5Q |
+| Dataset (Kaggle) | https://www.kaggle.com/datasets/atousaomidvar/raw-merged-heart-dataset |
+| Relatório técnico (este documento) | `reports/technical_report.md` |
+
+> O PDF enviado na plataforma FIAP é montado a partir deste relatório, das figuras em `reports/figures/` e dos notebooks executados.
+
 ---
 
 ## 1. Introdução e Problema de Negócio
@@ -24,7 +35,11 @@ Desenvolver, treinar, avaliar e interpretar um pipeline completo de classificaç
 
 ### Fonte e características
 
-Dataset consolidado derivado das bases públicas do **UCI Machine Learning Repository** (Cleveland, Hungarian, Switzerland, VA Long Beach), disponível como *Heart Disease Dataset (Comprehensive)*.
+Dataset **Raw Merged Heart Dataset** — merge das bases UCI (Cleveland, Hungarian, Switzerland, VA Long Beach).
+
+- **Kaggle:** https://www.kaggle.com/datasets/atousaomidvar/raw-merged-heart-dataset  
+- **UCI:** https://archive.ics.uci.edu/ml/datasets/heart+disease  
+- **Arquivo local:** `data/raw/raw_merged_heart_dataset.csv` (não versionado no Git — baixar do Kaggle após clonar o repositório e renomear se necessário)
 
 | Atributo | Bruto | Após limpeza |
 |----------|-------|-------------|
@@ -109,6 +124,8 @@ criterion:         ["gini", "entropy"]
 class_weight:      [None, "balanced"]
 ```
 
+**Melhor combinação (CV recall = 0,7661):** `n_estimators=100`, `max_depth=15`, `min_samples_leaf=12`, `criterion=entropy`, `class_weight=balanced`, `max_features=sqrt`.
+
 ### 3.5 Ajuste de threshold
 
 O threshold padrão (0.50) foi substituído por **0.35**, selecionado por análise da curva Precision-Recall e `threshold_sweep` na validação.
@@ -123,14 +140,14 @@ A análise de custo paramétrica (C_FN=10, C_FP=1) confirma que thresholds entre
 
 Para distinguir a contribuição real de cada fator, avaliamos as 4 combinações (baseline/otimizado × thr=0.50/0.35) na validação:
 
-| Configuração | Recall (val) | Precision (val) |
-|---|---|---|
-| Baseline thr=0.50 | 0.7797 | 0.7931 |
-| Baseline thr=0.35 | — | — |
-| Otimizado thr=0.50 | — | — |
-| **Otimizado thr=0.35** | **0.9322** | 0.6707 |
+| Configuração | Threshold | Recall (val) | Precision (val) |
+|---|---|---|---|
+| RF Baseline | 0.50 | 0.7797 | 0.7931 |
+| RF Baseline | 0.35 | 0.8644 | 0.7183 |
+| RF Otimizado | 0.50 | 0.7966 | 0.7344 |
+| **RF Otimizado** | **0.35** | **0.9322** | **0.6707** |
 
-O ajuste de threshold é o principal driver do ganho de Recall. O tuning com `scoring="recall"` contribui com regularização (reduz overfitting) e orienta os hiperparâmetros para favorecer sensibilidade, com impacto adicional direto no Recall.
+O **ajuste de threshold** é o principal driver do ganho de Recall (baseline 0.50 → 0.35: +8,5 pp). O **tuning** com `scoring="recall"` reforça sensibilidade e regularização (comparar baseline vs otimizado em thr=0.50: +1,7 pp de Recall).
 
 ---
 
@@ -150,16 +167,18 @@ O ajuste de threshold é o principal driver do ganho de Recall. O tuning com `sc
 
 | | Predito: sem risco | Predito: com risco |
 |---|---|---|
-| **Real: sem risco** | TN = 55 | FP = 25 |
-| **Real: com risco** | **FN = 5** | TP = 50 |
+| **Real: sem risco** | TN = 45 | FP = 30 |
+| **Real: com risco** | **FN = 5** | TP = 55 |
 
 **5 falsos negativos** em 60 pacientes com risco real (8,3%) — o tipo de erro mais crítico em triagem.
 
+> Fonte canônica reprodutível: `src/tuning.py` (`CHOSEN_THRESHOLD=0.35`, `random_state=42`) e notebook `04b_model_evaluation_explainability.ipynb`.
+
 ### 4.2 Intervalo de confiança (IC 95% de Wilson)
 
-Com n=60 positivos reais no teste:
+Com TP=55, FN=5 (60 positivos reais no teste):
 
-**Recall: 0.9167 — IC 95%: [0.82, 0.97]**
+**Recall: 0.9167 — IC 95% (Wilson): [0.819, 0.964] → [81,9%, 96,4%]**
 
 A incerteza estatística é inerente ao tamanho da amostra. O resultado deve ser interpretado como estimativa em intervalo, não ponto fixo.
 
@@ -186,22 +205,23 @@ Com C_FN=10 e C_FP=1 (falso negativo é 10× mais custoso), o threshold de 0.35 
 
 Após OneHotEncoding, as importâncias foram somadas por feature original para uma visão clinicamente interpretável:
 
-| Feature | Importância total | Interpretação clínica |
-|---------|---|---|
-| `cp` | maior | Tipo de dor torácica — principal indicador de investigação isquêmica |
-| `thalach` | alta | Frequência cardíaca máxima — resposta ao esforço |
-| `oldpeak` | alta | Depressão ST — indicador direto de isquemia |
-| `ca` | moderada | Vasos comprometidos por fluoroscopia |
-| `slope` | moderada | Inclinação do segmento ST |
-| `age` | moderada | Fator de risco progressivo |
-| `thal` | moderada | Perfusão miocárdica |
-| demais | menores | Contribuições secundárias |
+| Feature | Importância (%) | Interpretação clínica |
+|---------|----------------:|----------------------|
+| `cp` | 27,5% | Tipo de dor torácica — principal indicador de investigação isquêmica |
+| `thal` | 18,0% | Perfusão miocárdica |
+| `slope` | 10,4% | Inclinação do segmento ST |
+| `oldpeak` | 9,2% | Depressão ST — indicador direto de isquemia |
+| `exang` | 7,1% | Angina induzida por exercício |
+| `restecg` | 5,5% | ECG em repouso |
+| `thalach` | 5,3% | Frequência cardíaca máxima |
+| `age` | 5,0% | Fator de risco progressivo |
+| demais | menos de 5% cada | Contribuições secundárias |
 
 > Importância alta indica **associação estatística** na base estudada — não implica causalidade clínica.
 
 ### 5.2 SHAP (SHapley Additive exPlanations)
 
-**SHAP global (TreeExplainer):** confirma `cp`, `thalach`, `oldpeak` como features mais influentes. O beeswarm plot mostra a direção do efeito: valores altos de `thalach` e `cp` tipo 2/3 tendem a aumentar a probabilidade de risco (classe 1).
+**SHAP global (TreeExplainer):** confirma `cp`, `thal` e `slope` como features mais influentes — coerente com a Feature Importance agregada e com a EDA (Cramér's V). O beeswarm plot mostra a **direção** do efeito: valores que empurram a predição para maior risco (vermelho) ou menor risco (azul).
 
 **SHAP individual — Falso Negativo (caso crítico):** o force plot do FN revela quais features específicas puxaram a probabilidade abaixo do threshold naquele paciente — informação essencial para o médico questionar a predição e investigar o caso mesmo com alerta negativo do sistema.
 
@@ -224,12 +244,12 @@ A curva de calibração (reliability curve) mostra que o Random Forest tende a s
 
 Com ~69% de homens no dataset, verificou-se o desempenho separado por sexo no conjunto de teste:
 
-| Subgrupo | n | Recall | Precision | F1 | ROC-AUC |
-|---------|---|--------|-----------|-----|---------|
-| Feminino | ~41 | ver saída do notebook | — | — | — |
-| Masculino | ~94 | ver saída do notebook | — | — | — |
+| Subgrupo | n (teste) | Recall | Precision | ROC-AUC |
+|---------|----------:|-------:|----------:|--------:|
+| Feminino | 36 | 1,0000 | 0,6000 | 0,9722 |
+| Masculino | 99 | 0,8958 | 0,6615 | 0,8583 |
 
-Uma diferença de Recall >10pp entre subgrupos seria sinal de viés algorítmico — situação em que mulheres receberiam menor proteção do sistema. Com n=135 no teste, os resultados por subgrupo têm alta incerteza e devem ser interpretados como indicativos. Validação em amostra maior é necessária antes de qualquer uso clínico.
+**Diferença de Recall entre subgrupos: ~10,4 pp** — possível alerta de viés (amostra masculina maior no treino). Com n=135 no teste, os resultados por subgrupo têm alta incerteza e devem ser interpretados como indicativos. Validação em amostra maior é necessária antes de qualquer uso clínico.
 
 ### 6.2 Riscos éticos e mitigações
 
@@ -253,7 +273,7 @@ Uma diferença de Recall >10pp entre subgrupos seria sinal de viés algorítmico
 
 ## 7. Limitações
 
-1. **Tamanho da amostra:** 894 registros únicos após limpeza — pequeno para generalização robusta. IC 95% do Recall no teste: [82%, 97%] reflete a incerteza.
+1. **Tamanho da amostra:** 894 registros únicos após limpeza — pequeno para generalização robusta. IC 95% do Recall no teste: [81,9%, 96,4%] reflete a incerteza.
 
 2. **Origem retrospectiva:** dataset histórico de pesquisa (UCI), não coletado em fluxo clínico real. Performance em produção pode ser menor.
 
@@ -283,6 +303,16 @@ Este projeto demonstrou que é possível construir um pipeline de Machine Learni
 ### Resultado principal
 
 O modelo final (Random Forest otimizado, threshold=0.35) alcançou **Recall de 91.7%** no conjunto de teste independente (FN=5 em 60 pacientes de risco), com ROC-AUC de **0.885**. Estes resultados são adequados para uma ferramenta de apoio à triagem em contexto de pesquisa acadêmica.
+
+### Artefatos e reprodutibilidade
+
+| Artefato | Caminho |
+|----------|---------|
+| Notebooks (EDA → entrega) | `notebooks/01` … `04b` |
+| Código modular | `src/` |
+| Modelo final | `models/best_model.joblib` |
+| Demo Streamlit | `app/streamlit_app.py` |
+| Container | `Dockerfile` |
 
 ### Trabalhos futuros
 
